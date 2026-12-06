@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise!</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', Arial, sans-serif;
+    background: linear-gradient(135deg, #eadcff, #c9a5ff, #a66cff);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fff;
+}
+
+.slide {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    padding: 30px 20px;
+    text-align: center;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.slide.active {
+    display: flex;
+}
+
+h1 {
+    font-size: clamp(28px, 6vw, 45px);
+    margin-bottom: 15px;
+    text-shadow: 2px 3px 8px #7541a5;
+}
+
+p {
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    background: #782bc0;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+    box-shadow: 0 5px 15px #7741a766;
+}
+
+button:hover {
+    background: #5d159e;
+    transform: scale(1.05);
+}
+
+input, textarea {
+    width: min(300px, 90%);
+    padding: 13px;
+    border: 2px solid #c99aff;
+    border-radius: 12px;
+    outline: none;
+    font-size: 16px;
+    margin: 10px;
+}
+
+/* ENVELOPE */
+.envelope {
+    width: 230px;
+    height: 150px;
+    background: #8c42c9;
+    position: relative;
+    cursor: pointer;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px #55208066;
+    margin: 30px;
+}
+
+.envelope::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-left: 115px solid transparent;
+    border-right: 115px solid transparent;
+    border-top: 85px solid #bd8bea;
+    transform-origin: top;
+    transition: transform 0.6s;
+    z-index: 2;
+}
+
+.envelope.open::before {
+    transform: rotateX(180deg);
+}
+
+.envelope::after {
+    content: "💌";
+    font-size: 55px;
+    position: absolute;
+    top: 55px;
+    left: 85px;
+}
+
+/* BALLOONS */
+#balloonContainer {
+    width: min(750px, 95%);
+    min-height: 350px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+}
+
+.balloon {
+    width: 55px;
+    height: 70px;
+    border-radius: 50% 50% 45% 45%;
+    position: relative;
+    cursor: pointer;
+    box-shadow: inset -8px -8px 12px #0002,
+                0 5px 10px #0002;
+    animation: float 2s ease-in-out infinite alternate;
+    transition: transform 0.2s;
+}
+
+.balloon::after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 35px;
+    background: #fff9;
+    top: 68px;
+    left: 50%;
+}
+
+.balloon:hover {
+    transform: scale(1.15);
+}
+
+.balloon.popped {
+    animation: pop 0.3s forwards;
+    pointer-events: none;
+}
+
+@keyframes float {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes pop {
+    to {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+
+#counter {
+    background: #fff;
+    color: #7629b5;
+    padding: 12px 25px;
+    border-radius: 25px;
+    margin: 15px;
+}
+
+/* CAKE */
+.cake {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.candle {
+    width: 15px;
+    height: 65px;
+    background: repeating-linear-gradient(
+        45deg,
+        #fff 0px,
+        #fff 8px,
+        #d8a4ff 8px,
+        #d8a4ff 16px
+    );
+    position: relative;
+    border-radius: 5px;
+    z-index: 3;
+}
+
+.flame {
+    width: 20px;
+    height: 30px;
+    background: radial-gradient(
+        circle,
+        #fff7a8 10%,
+        #ffad33 55%,
+        #ff5c00
+    );
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    position: absolute;
+    top: -30px;
+    left: -3px;
+    animation: flicker 0.5s infinite alternate;
+    box-shadow: 0 0 20px #ffb52e;
+}
+
+@keyframes flicker {
+    from {
+        transform: rotate(-45deg) scale(1);
+    }
+    to {
+        transform: rotate(-40deg) scale(1.15);
+    }
+}
+
+/* THREE CAKE LAYERS */
+.cake-layer {
+    background: #fff;
+    border: 5px solid #e5c8ff;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    box-shadow: 0 8px 15px #55208055;
+    margin-top: -2px;
+    padding: 5px;
+}
+
+/* SHOW THE ENTIRE PICTURE */
+.cake-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* TOP LAYER */
+.layer-top {
+    width: 200px;
+    height: 200px;
+}
+
+/* MIDDLE LAYER */
+.layer-middle {
+    width: 250px;
+    height: 200px;
+}
+
+/* BOTTOM LAYER */
+.layer-bottom {
+    width: 300px;
+    height: 200px;
+}
+
+/* WISH BOX */
+#wishBox {
+    width: min(350px, 90%);
+    height: 120px;
+    resize: none;
+}
+
+/* FINAL MESSAGE */
+.message-card {
+    background: #ffffffdd;
+    color: #68249e;
+    width: min(500px, 90%);
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 10px 30px #55208044;
+}
+
+.message-card h2 {
+    margin-bottom: 15px;
+}
+
+/* FLOATING HEARTS */
+.heart {
+    position: fixed;
+    bottom: -30px;
+    font-size: 22px;
+    animation: heartFloat 6s linear forwards;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes heartFloat {
+    to {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* MOBILE SCREEN */
+@media (max-width: 400px) {
+    .layer-top {
+        width: 150px;
+        height: 180px;
+    }
+
+    .layer-middle {
+        width: 190px;
+        height: 180px;
+    }
+
+    .layer-bottom {
+        width: 230px;
+        height: 180px;
+    }
+
+    #balloonContainer {
+        gap: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIRST SONG: ENVELOPE AND BALLOONS -->
+<audio id="song1" preload="auto">
+    <source src="bday.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SECOND SONG: CAKE AND FINAL MESSAGE -->
+<audio id="song2" preload="auto" loop>
+    <source src="bdays.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SLIDE 1: ENVELOPE -->
+<section class="slide active" id="slide1">
+
+    <h1>HAPPY BIRTHDAY LABLAB 💜</h1>
+
+    <p>Para sayo lablab..</p>
+
+    <div class="envelope"
+         id="envelope"
+         onclick="openEnvelope()">
+    </div>
+
+    <p>Click the envelope to open it!</p>
+
+</section>
+
+<!-- SLIDE 2: PASSWORD -->
+<section class="slide" id="slide2">
+
+    <h1>YOUR BIRTH DATE💜</h1>
+
+    <p>Enter your month and day only, capital the letters.</p>
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter password"
+    >
+
+    <button onclick="checkPassword()">
+        Unlock Surprise
+    </button>
+
+    <p id="passwordMessage"></p>
+
+</section>
+
+<!-- SLIDE 3: BALLOONS -->
+<section class="slide" id="slide3">
+
+    <h1>Pop All 22 Balloons! 🎈</h1>
+
+    <p>Click each balloon one by one to pop it.</p>
+
+    <h2 id="counter">0 / 22 popped</h2>
+
+    <div id="balloonContainer"></div>
+
+    <p id="balloonMessage">
+        Keep going! You can do it! 💜
+    </p>
+
+</section>
+
+<!-- SLIDE 4: CAKE -->
+<section class="slide" id="slide4">
+
+    <h1>Happy Birthday! 🎂</h1>
+
+    <p>Make a wish and enjoy your special day!</p>
+
+    <div class="cake">
+
+        <div class="candle">
+            <div class="flame"></div>
+        </div>
+
+        <!-- TOP CAKE LAYER -->
+        <div class="cake-layer layer-top">
+            <img src="baby1.jpg" alt="Birthday photo 1">
+        </div>
+
+        <!-- MIDDLE CAKE LAYER -->
+        <div class="cake-layer layer-middle">
+            <img src="baby2.jpg" alt="Birthday photo 2">
+        </div>
+
+        <!-- BOTTOM CAKE LAYER -->
+        <div class="cake-layer layer-bottom">
+            <img src="baby3.jpg" alt="Birthday photo 3">
+        </div>
+
+    </div>
+
+    <h2 style="margin-top:25px;">
+        Make a Wish! ✨
+    </h2>
+
+    <textarea
+        id="wishBox"
+        placeholder="Write your birthday wish here..."
+    ></textarea>
+
+    <button onclick="showFinalMessage()">
+        This Wish Will Come True 💜
+    </button>
+
+</section>
+
+<!-- SLIDE 5: FINAL MESSAGE -->
+<section class="slide" id="slide5">
+
+    <div class="message-card">
+
+        <h1>Happy Birthday! 💜</h1>
+
+        <h2>Wishing You the Best!</h2>
+
+        <p>
+            SANA MATUPAD WISH MO LABLAB KOO ILOVEYOU SO MUCHH PO
+        </p>
+
+        <p>
+            WISH KO SAYO SANA GUMALING KANA SA SAKIT MO LABLAB AT SANA AKO LANG ASAWA MO AYY
+            SEE YOU SA MEET UP NATIN!!
+        </p>
+
+        <p>Enjoy your special day! 🎂💜</p>
+
+    </div>
+
+</section>
+
+<script>
+
+let popped = 0;
+const totalBalloons = 22;
+let balloonsCreated = false;
+
+/* CHANGE SLIDES */
+function showSlide(slideNumber) {
+
+    document.querySelectorAll(".slide").forEach(slide => {
+        slide.classList.remove("active");
+    });
+
+    document.getElementById("slide" + slideNumber)
+        .classList.add("active");
+}
+
+/* PLAY FIRST SONG */
+function playFirstSong() {
+
+    const firstSong = document.getElementById("song1");
+    const secondSong = document.getElementById("song2");
+
+    secondSong.pause();
+    secondSong.currentTime = 0;
+
+    firstSong.play().catch(error => {
+        console.log("First song could not play:", error);
+    });
+}
+
+/* PLAY SECOND SONG */
+function playSecondSong() {
+
+    const firstSong = document.getElementById("song1");
+    const secondSong = document.getElementById("song2");
+
+    // STOP FIRST SONG
+    firstSong.pause();
+    firstSong.currentTime = 0;
+
+    // PLAY SECOND SONG
+    secondSong.currentTime = 0;
+
+    secondSong.play().catch(error => {
+        console.log("Second song could not play:", error);
+    });
+}
+
+/* ENVELOPE */
+function openEnvelope() {
+
+    document.getElementById("envelope")
+        .classList.add("open");
+
+    // FIRST SONG STARTS
+    playFirstSong();
+
+    setTimeout(() => {
+        showSlide(2);
+    }, 800);
+}
+
+/* PASSWORD */
+function checkPassword() {
+
+    const password =
+        document.getElementById("password").value;
+
+    const message =
+        document.getElementById("passwordMessage");
+
+    if (password.trim().toUpperCase() === "DEC 7") {
+
+        message.textContent =
+            "Correct! Your surprise is waiting! 💜";
+
+        setTimeout(() => {
+
+            showSlide(3);
+
+            if (!balloonsCreated) {
+                createBalloons();
+                balloonsCreated = true;
+            }
+
+        }, 700);
+
+    } else {
+
+        message.textContent =
+            "Wrong password. Try again!";
+
+    }
+}
+
+/* CREATE 22 BALLOONS */
+function createBalloons() {
+
+    const container =
+        document.getElementById("balloonContainer");
+
+    const colors = [
+        "#ff70a6",
+        "#a66cff",
+        "#70d6ff",
+        "#ffd670",
+        "#b8f28b",
+        "#ff9770"
+    ];
+
+    for (let i = 0; i < totalBalloons; i++) {
+
+        const balloon = document.createElement("div");
+
+        balloon.classList.add("balloon");
+
+        balloon.style.backgroundColor =
+            colors[i % colors.length];
+
+        balloon.style.animationDelay =
+            (i * 0.08) + "s";
+
+        balloon.addEventListener("click", function () {
+            popBalloon(balloon);
+        });
+
+        container.appendChild(balloon);
+    }
+}
+
+/* POP BALLOON WHEN CLICKED */
+function popBalloon(balloon) {
+
+    if (balloon.classList.contains("popped")) {
+        return;
+    }
+
+    balloon.classList.add("popped");
+    balloon.style.pointerEvents = "none";
+
+    popped++;
+
+    document.getElementById("counter").textContent =
+        popped + " / " + totalBalloons + " popped";
+
+    document.getElementById("balloonMessage").textContent =
+        popped === totalBalloons
+            ? "You popped all 22 balloons! 🎉"
+            : "Great job! Keep popping! 💜";
+
+    setTimeout(() => {
+        balloon.remove();
+    }, 300);
+
+    // WHEN ALL 22 BALLOONS ARE POPPED
+    if (popped === totalBalloons) {
+
+        // STOP FIRST SONG AND PLAY SECOND SONG
+        playSecondSong();
+
+        // SHOW BIRTHDAY CAKE
+        setTimeout(() => {
+            showSlide(4);
+        }, 1200);
+
+    }
+}
+
+/* SHOW FINAL MESSAGE - NO WISH DISPLAY */
+function showFinalMessage() {
+
+    showSlide(5);
+
+    // SECOND SONG CONTINUES PLAYING
+}
+
+/* FLOATING HEARTS */
+function createHeart() {
+
+    const heart = document.createElement("div");
+
+    heart.classList.add("heart");
+
+    heart.textContent = "💜";
+
+    heart.style.left =
+        Math.random() * 100 + "vw";
+
+    heart.style.animationDuration =
+        (4 + Math.random() * 3) + "s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+    }, 7000);
+}
+
+setInterval(createHeart, 1000);
+
+</script>
+
+</body>
+</html>
